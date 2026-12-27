@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>导航</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f6f54'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#17201c;--soft:#5d6964;--line:#dbe1de;--field:#f2f5f3;--accent:#1f6f54}
+@media (prefers-color-scheme:dark){:root{--bg:#121715;--ink:#e6ece9;--soft:#96a39d;--line:#2b3430;--field:#1b2220;--accent:#6fc7a4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:40px 24px 64px}
+a{color:inherit;text-decoration:none}
+a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+input{width:100%;height:52px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:inherit;font:inherit;font-size:18px}
+input::placeholder{color:var(--soft);opacity:1}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 40px;margin:20px 0 36px}
+.apps a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.apps b{font-size:20px;font-weight:600}
+.apps a:hover b{color:var(--accent)}
+.apps span{grid-column:1/-1;color:var(--soft);font-size:14px}
+.apps i{font-style:normal;font-size:14px;color:var(--soft);align-self:center}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:32px 40px}
+h2{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--soft)}
+ul{list-style:none;margin:0;padding:0}
+li a{display:block;margin:0 -8px;padding:6px 8px;border-radius:6px}
+li a:hover,li a.first{background:var(--field);color:var(--accent)}
+#none{color:var(--soft)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>导航</h1>
+<input id="q" type="search" placeholder="找工具，比如：压缩、二维码、PDF" aria-label="找工具" autocomplete="off" autofocus>
+<nav class="apps" id="apps" aria-label="全部网站"></nav>
+<div class="groups" id="groups"></div>
+<p id="none" hidden>没有找到。可以进 OmniTools 或 IT-Tools 里再搜一次，那里的工具更全。</p>
+</main>
+<script>
+// 加网站：在 APPS 里加一行。加快捷入口：在 GROUPS 里加一行（名字、网站、路径、额外搜索词）。
+const APPS = {
+  omni: {name:'OmniTools', url:'https://omnitools.app', about:'图片、视频、PDF、文字等日常工具'},
+  it:   {name:'IT-Tools', url:'https://it-tools.tech', about:'密码、二维码、换算和写代码用的工具'},
+};
+const GROUPS = {
+  '图片': [['压缩图片','omni','/image-generic/compress'],['改尺寸','omni','/image-generic/resize'],['裁剪','omni','/image-generic/crop'],['去掉背景','omni','/image-generic/remove-background','抠图'],['加水印','omni','/image-generic/watermark'],['图片转文字','omni','/image-generic/image-to-text','ocr 识别'],['转成 JPG','omni','/converters/convert-to-jpg'],['转成 WebP','omni','/converters/convert-to-webp']],
+  '视频和音频': [['压缩视频','omni','/video/compress'],['剪一段视频','omni','/video/trim','截取 裁剪'],['合并视频','omni','/video/merge-video'],['视频转 GIF','omni','/converters/video-to-gif','动图'],['从视频取出声音','omni','/audio/extract-audio','提取音频'],['剪一段音频','omni','/audio/trim','截取 裁剪'],['音频转格式','omni','/converters/audio-converter','mp3 wav']],
+  'PDF': [['合并 PDF','omni','/pdf/merge-pdf'],['拆分 PDF','omni','/pdf/split-pdf'],['压缩 PDF','omni','/pdf/compress-pdf'],['旋转 PDF','omni','/pdf/rotate-pdf'],['PDF 转图片','omni','/pdf/pdf-to-png','png'],['给 PDF 加密码','omni','/pdf/protect-pdf','加密']],
+  '文字': [['对比两段文字','it','/text-diff','差异'],['统计字数','it','/text-statistics'],['删掉重复的行','omni','/string/remove-duplicate-lines','去重'],['批量替换','omni','/string/replacer'],['Markdown 转网页','it','/markdown-to-html','html']],
+  '密码和二维码': [['生成随机密码','it','/token-generator'],['检查密码强度','it','/password-strength-analyser'],['生成二维码','it','/qrcode-generator'],['WiFi 二维码','it','/wifi-qrcode-generator','无线']],
+  '换算': [['时间戳和日期','it','/date-converter'],['两个日期差几天','omni','/time/time-between-dates'],['百分比','it','/percentage-calculator'],['温度','it','/temperature-converter'],['进制','it','/base-converter','二进制 十六进制'],['颜色','it','/color-converter','rgb hex']],
+  '写代码': [['整理 JSON','it','/json-prettify','格式化'],['Base64','it','/base64-string-converter'],['URL 编码','it','/url-encoder','网址'],['测试正则','it','/regex-tester'],['生成 UUID','it','/uuid-generator'],['定时任务表达式','it','/crontab-generator','cron'],['计算哈希','it','/hash-text','md5 sha256']],
+};
+const $ = s => document.querySelector(s);
+const link = (app, path='/') => APPS[app].url + path;
+const el = (tag, props={}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+for (const [id, a] of Object.entries(APPS)) {
+  $('#apps').append(el('a', {href:link(id)}, el('b', {textContent:a.name}), el('i', {textContent:new URL(a.url).hostname}), el('span', {textContent:a.about})));
+}
+const rows = [];
+for (const [title, items] of Object.entries(GROUPS)) {
+  const ul = el('ul'), box = el('section', {}, el('h2', {textContent:title}), ul);
+  for (const [name, app, path, extra=''] of items) {
+    const a = el('a', {href:link(app, path), textContent:name}), li = el('li', {}, a);
+    ul.append(li); rows.push({a, li, box, text:`${title} ${name} ${extra} ${APPS[app].name}`.toLowerCase()});
+  }
+  $('#groups').append(box);
+}
+let first = null;
+$('#q').addEventListener('input', e => {
+  const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+  first = null;
+  const open = new Set();
+  for (const r of rows) {
+    const hit = words.every(w => r.text.includes(w));
+    r.li.hidden = !hit; r.a.classList.remove('first');
+    if (hit) { open.add(r.box); if (words.length && !first) first = r.a; }
+  }
+  for (const r of rows) r.box.hidden = !open.has(r.box);
+  first?.classList.add('first');
+  $('#none').hidden = open.size > 0;
+});
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && first) location.href = first.href; });
+</script>
+</body>
+</html>

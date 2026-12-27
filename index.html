@@ -2,90 +2,499 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>导航</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f6f54'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="gwuse 的个人主页">
+<meta name="theme-color" content="#04070f">
+<title>gwuse</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath fill='%2304070f' d='M0 0h7v7H0z'/%3E%3Cpath fill='%236cc7d3' d='M3 2h1v1H3zM1 3h1v1H1zM5 3h1v1H5zM3 5h1v1H3z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/space-mono-bold.woff2?2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#17201c;--soft:#5d6964;--line:#dbe1de;--field:#f2f5f3;--accent:#1f6f54}
-@media (prefers-color-scheme:dark){:root{--bg:#121715;--ink:#e6ece9;--soft:#96a39d;--line:#2b3430;--field:#1b2220;--accent:#6fc7a4}}
+@font-face{font-family:"Space Mono";font-weight:700;font-display:swap;src:url(fonts/space-mono-bold.woff2?2) format("woff2")}
+:root{
+  color-scheme:dark;
+  --bg:#04070f;--ui:#c8d6ea;--hi:#ebf0ff;--soft:#8b9ab4;--line:#34405a;--panel:#0d1730;--panel-line:#24345f;
+  --blue:#93a9ff;--deep:#4d6bfe;--me:#6cc7d3;--ok:#4fd06f;
+  --cjk:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Noto Sans SC",sans-serif;
+  --mono:Consolas,"SF Mono",Menlo,"DejaVu Sans Mono",monospace;
+  --head:"Space Mono",Consolas,Menlo,monospace;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Microsoft YaHei","PingFang SC",sans-serif}
-main{max-width:1040px;margin:0 auto;padding:40px 24px 64px}
-a{color:inherit;text-decoration:none}
-a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-input{width:100%;height:52px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:inherit;font:inherit;font-size:18px}
-input::placeholder{color:var(--soft);opacity:1}
-.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 40px;margin:20px 0 36px}
-.apps a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.apps b{font-size:20px;font-weight:600}
-.apps a:hover b{color:var(--accent)}
-.apps span{grid-column:1/-1;color:var(--soft);font-size:14px}
-.apps i{font-style:normal;font-size:14px;color:var(--soft);align-self:center}
-.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:32px 40px}
-h2{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--soft)}
-ul{list-style:none;margin:0;padding:0}
-li a{display:block;margin:0 -8px;padding:6px 8px;border-radius:6px}
-li a:hover,li a.first{background:var(--field);color:var(--accent)}
-#none{color:var(--soft)}
-[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ui);font:15px/1.7 system-ui,var(--cjk)}
+a{color:var(--blue);text-decoration-color:#4d6bfe99;text-underline-offset:3px}
+a:hover,a.hot{color:var(--hi);text-decoration-color:currentColor}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+::selection{background:var(--ui);color:var(--bg)}
+p,h1,ul{margin:0;padding:0}
+
+.stage{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(380px,30%) minmax(0,1fr);gap:20px;padding:22px 20px 18px;max-width:1720px;margin:0 auto}
+
+/* 终端窗格：细边框，四角加亮，标题压在上边线 */
+.pane{position:relative;min-width:0;min-height:0;border:1px solid var(--line)}
+.pane::before{content:"";position:absolute;inset:-1px;pointer-events:none;
+  --c:linear-gradient(var(--ui) 0 0);
+  background:var(--c) 0 0/8px 2px,var(--c) 0 0/2px 8px,var(--c) 100% 0/8px 2px,var(--c) 100% 0/2px 8px,var(--c) 0 100%/8px 2px,var(--c) 0 100%/2px 8px,var(--c) 100% 100%/8px 2px,var(--c) 100% 100%/2px 8px;background-repeat:no-repeat}
+.tag{position:absolute;z-index:2;top:-11px;left:14px;max-width:calc(100% - 28px);overflow:hidden;white-space:nowrap;padding:0 8px;background:var(--bg);font:700 13px/20px var(--head);color:var(--ui)}
+
+/* 左：对话 */
+.chat{display:flex;flex-direction:column}
+.who{display:flex;gap:14px;align-items:center;padding:18px 18px 14px;border-bottom:1px solid var(--line)}
+.who canvas{width:52px;height:52px;border:1px solid var(--panel-line);border-radius:10px;background:#070d1d}
+h1{font:700 20px/1.3 var(--head);color:var(--hi)}
+.state{font-size:13px;color:var(--soft)}
+.state::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:2px;background:var(--ok)}
+.log{flex:1;min-height:0;overflow-y:auto;padding:16px 18px 6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}
+.card{display:block;width:100%;aspect-ratio:64/30;border:1px solid var(--panel-line);border-radius:10px;background:#070d1d;margin-bottom:14px}
+.you{width:fit-content;max-width:85%;margin:22px 0 14px auto;padding:7px 13px;border-radius:12px;background:var(--panel);border:1px solid var(--panel-line);color:var(--hi);overflow-wrap:anywhere}
+.call{font:13px/1.6 var(--mono);color:var(--soft);margin-bottom:6px}
+.call::before{content:"› ";color:var(--me)}
+.say{color:var(--hi);text-shadow:0 0 12px #7894ff55}
+.say p+p,.say ul+p{margin-top:9px}
+.say ul{list-style:none;margin-top:9px}
+.say li{padding:5px 0;line-height:1.55}
+.say li a{font-family:var(--mono)}
+.say li span{display:block;color:var(--soft);font-size:13.5px;text-shadow:none}
+.say li .in{display:inline}
+.note{margin:18px 0 4px;color:var(--soft);font-size:13.5px}
+
+.ask{margin:8px 12px 0;padding:12px;border:1px solid var(--panel-line);border-radius:14px;background:var(--panel)}
+.picks{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.picks button{min-height:34px;padding:3px 11px;border:1px solid #33467a;border-radius:9px;background:none;color:var(--ui);font-size:14px;cursor:pointer}
+.picks button:hover{border-color:var(--blue);color:var(--hi)}
+.picks button[aria-pressed=true]{background:var(--ui);border-color:var(--ui);color:var(--bg)}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;min-width:0;height:40px;padding:0 4px;border:0;background:none;color:var(--hi);font-size:16px}
+.row input::placeholder{color:var(--soft);opacity:1}
+.row button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--blue);color:var(--bg);cursor:pointer;display:grid;place-items:center}
+.row button:hover{background:var(--hi)}
+.stat{padding:9px 18px 11px;text-align:center;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+
+/* 右：世界 */
+.world{overflow:visible}
+.world>canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .35s}
+.talking .world>canvas{opacity:.5}
+.title{position:absolute;right:0;bottom:0;max-width:100%;padding:34px 28px 24px 60px;text-align:right;pointer-events:none;background:linear-gradient(90deg,transparent,#04070fe6 34%)}
+.title b{display:block;font:700 clamp(22px,3vw,44px)/1.25 var(--head);letter-spacing:-.03em;color:var(--hi);white-space:nowrap;text-shadow:0 0 18px #4d6bfe,0 0 3px #7894ff}
+.title span{display:block;margin-top:4px;font-size:clamp(15px,1.5vw,21px);color:#c4d4ff;text-shadow:0 0 14px #4d6bfe}
+
+.scan{position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px)}
+
+@media (max-width:860px){
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(190px,36%) minmax(0,1fr);gap:18px;padding:16px 10px max(8px,env(safe-area-inset-bottom))}
+  .world{order:-1}
+  .who{padding:12px 14px 9px;gap:11px}.who canvas{width:40px;height:40px}
+  .log{padding:12px 14px 4px}.card{display:none}
+  .ask{margin:6px 8px 0;padding:9px}
+  .picks{flex-wrap:nowrap;overflow-x:auto;margin:0 -9px 6px;padding:2px 9px;scrollbar-width:none}
+  .picks button{flex:none;min-height:40px}
+  .title{padding:14px 12px 9px 40px}
+  .stat{padding:5px 10px 7px}
+}
+@media (min-width:861px) and (max-height:760px){
+  .card{aspect-ratio:64/22}.who{padding:13px 18px 10px}.stat{padding:6px 18px 8px}
+}
+@media (prefers-reduced-motion:reduce){.world>canvas{transition:none}}
+.plain{max-width:640px;margin:0 auto;padding:40px 20px}
 </style>
 </head>
 <body>
-<main>
-<h1>导航</h1>
-<input id="q" type="search" placeholder="找工具，比如：压缩、二维码、PDF" aria-label="找工具" autocomplete="off" autofocus>
-<nav class="apps" id="apps" aria-label="全部网站"></nav>
-<div class="groups" id="groups"></div>
-<p id="none" hidden>没有找到。可以进 OmniTools 或 IT-Tools 里再搜一次，那里的工具更全。</p>
-</main>
-<script>
-// 加网站：在 APPS 里加一行。加快捷入口：在 GROUPS 里加一行（名字、网站、路径、额外搜索词）。
-const APPS = {
-  omni: {name:'OmniTools', url:'https://omnitools.app', about:'图片、视频、PDF、文字等日常工具'},
-  it:   {name:'IT-Tools', url:'https://it-tools.tech', about:'密码、二维码、换算和写代码用的工具'},
-};
-const GROUPS = {
-  '图片': [['压缩图片','omni','/image-generic/compress'],['改尺寸','omni','/image-generic/resize'],['裁剪','omni','/image-generic/crop'],['去掉背景','omni','/image-generic/remove-background','抠图'],['加水印','omni','/image-generic/watermark'],['图片转文字','omni','/image-generic/image-to-text','ocr 识别'],['转成 JPG','omni','/converters/convert-to-jpg'],['转成 WebP','omni','/converters/convert-to-webp']],
-  '视频和音频': [['压缩视频','omni','/video/compress'],['剪一段视频','omni','/video/trim','截取 裁剪'],['合并视频','omni','/video/merge-video'],['视频转 GIF','omni','/converters/video-to-gif','动图'],['从视频取出声音','omni','/audio/extract-audio','提取音频'],['剪一段音频','omni','/audio/trim','截取 裁剪'],['音频转格式','omni','/converters/audio-converter','mp3 wav']],
-  'PDF': [['合并 PDF','omni','/pdf/merge-pdf'],['拆分 PDF','omni','/pdf/split-pdf'],['压缩 PDF','omni','/pdf/compress-pdf'],['旋转 PDF','omni','/pdf/rotate-pdf'],['PDF 转图片','omni','/pdf/pdf-to-png','png'],['给 PDF 加密码','omni','/pdf/protect-pdf','加密']],
-  '文字': [['对比两段文字','it','/text-diff','差异'],['统计字数','it','/text-statistics'],['删掉重复的行','omni','/string/remove-duplicate-lines','去重'],['批量替换','omni','/string/replacer'],['Markdown 转网页','it','/markdown-to-html','html']],
-  '密码和二维码': [['生成随机密码','it','/token-generator'],['检查密码强度','it','/password-strength-analyser'],['生成二维码','it','/qrcode-generator'],['WiFi 二维码','it','/wifi-qrcode-generator','无线']],
-  '换算': [['时间戳和日期','it','/date-converter'],['两个日期差几天','omni','/time/time-between-dates'],['百分比','it','/percentage-calculator'],['温度','it','/temperature-converter'],['进制','it','/base-converter','二进制 十六进制'],['颜色','it','/color-converter','rgb hex']],
-  '写代码': [['整理 JSON','it','/json-prettify','格式化'],['Base64','it','/base64-string-converter'],['URL 编码','it','/url-encoder','网址'],['测试正则','it','/regex-tester'],['生成 UUID','it','/uuid-generator'],['定时任务表达式','it','/crontab-generator','cron'],['计算哈希','it','/hash-text','md5 sha256']],
-};
-const $ = s => document.querySelector(s);
-const link = (app, path='/') => APPS[app].url + path;
-const el = (tag, props={}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+<noscript>
+<style>.stage,.scan{display:none!important}body{overflow:auto}</style>
+<div class="plain"><p>gwuse 的个人主页。</p><p><a href="https://github.com/gwuse">GitHub：gwuse</a></p><p><a href="nav/">工具导航页</a></p></div>
+</noscript>
 
-for (const [id, a] of Object.entries(APPS)) {
-  $('#apps').append(el('a', {href:link(id)}, el('b', {textContent:a.name}), el('i', {textContent:new URL(a.url).hostname}), el('span', {textContent:a.about})));
-}
-const rows = [];
-for (const [title, items] of Object.entries(GROUPS)) {
-  const ul = el('ul'), box = el('section', {}, el('h2', {textContent:title}), ul);
-  for (const [name, app, path, extra=''] of items) {
-    const a = el('a', {href:link(app, path), textContent:name}), li = el('li', {}, a);
-    ul.append(li); rows.push({a, li, box, text:`${title} ${name} ${extra} ${APPS[app].name}`.toLowerCase()});
+<main class="stage" id="stage">
+  <section class="pane chat" aria-label="对话">
+    <div class="tag" aria-hidden="true">/ gwuse web</div>
+    <header class="who">
+      <canvas id="face" aria-hidden="true"></canvas>
+      <div><h1>gwuse</h1><p class="state">在线 · 回答是提前写好的</p></div>
+    </header>
+    <div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="对话记录">
+      <canvas class="card" id="card" role="img" aria-label="gwuse 的头像：四个方块拼成的一张脸"></canvas>
+    </div>
+    <form class="ask" id="ask">
+      <div class="picks" id="picks"></div>
+      <div class="row">
+        <input id="q" placeholder="也可以自己打字问" aria-label="想问什么" autocomplete="off" maxlength="80">
+        <button aria-label="发送"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button>
+      </div>
+    </form>
+    <p class="stat" id="stat"></p>
+  </section>
+  <section class="pane world" id="world" aria-hidden="true">
+    <div class="tag" id="tag"></div>
+    <canvas id="view"></canvas>
+    <div class="title"><b id="call"></b><span id="quote"></span></div>
+  </section>
+</main>
+<div class="scan" aria-hidden="true"></div>
+
+<script>
+/* ===== 内容：改文字、加仓库、加问题都在这一段 ===== */
+const SINCE = '2019-08-20T09:42:02Z';          // GitHub 注册时间
+const LONG = 'gwuuuuuuse';                     // 仓库简介里的写法，右边的大字按它拉长
+const days = Math.floor((Date.now() - new Date(SINCE)) / 864e5);
+// 名字、建立日期、来源（自己的写 0，fork 写原作者）
+const REPOS = [
+  ['test','2021-05-27',0],['HelloGitHub','2021-05-27','521xueweihan'],['mysql','2021-06-12','google'],['HyperskillProgect','2021-07-09',0],
+  ['gwuse.github.io','2021-08-03',0],['gwuse','2021-08-04',0],['cprimer','2021-08-04','andycai'],['cgcs-cse3013','2021-09-17',0],['comsil_5_github','2021-10-12',0],
+  ['Capstone2HW7','2022-10-03',0],['GitPycharm','2022-10-03',0],['tt','2025-03-11',0],['tiktoklike','2025-03-11',0],['MahjongCopilot','2025-03-25','latorc'],
+  ['hello-algo','2026-01-28','krahets'],['sudoku.js','2026-12-26','robatron'],['py-markdown-table','2026-12-26','hvalev'],['srt','2026-12-26','cdown'],
+  ['repren','2026-12-26','jlevy'],['autobahn','2026-12-26','rams-design'],['duplicate-file-finder','2026-12-26','michaelkrisper'],['pangu.py','2026-12-26','vinta'],
+  ['iLRC','2026-12-26','iChochy'],['lyricpost','2026-12-26','palinkiewicz'],['wiki-compiler','2026-12-26','Emmimal'],['QuantumColorForge','2026-12-26','Alqudimi'],
+  ['tomodoro','2026-12-26','lazy-guy'],['habit-tracker','2026-12-26','vincenzo-afk'],['offline-whiteboard','2026-12-26','nocodework'],['pysubs2','2026-12-26','tkarabela'],
+].map(([name, date, from]) => ({name, date, from, url:`https://github.com/${from || 'gwuse'}/${name}`}));
+const OWN = REPOS.filter(r => !r.from), FORKS = REPOS.filter(r => r.from);
+// 收藏按用途分组，左右两边都用它
+const TOPICS = {
+  '字幕和歌词':['pysubs2','srt','iLRC','lyricpost'],
+  '文字和笔记':['pangu.py','py-markdown-table','autobahn','wiki-compiler'],
+  '整理文件':['duplicate-file-finder','repren'],
+  '画图和颜色':['offline-whiteboard','QuantumColorForge'],
+  '安排时间':['tomodoro','habit-tracker'],
+  '学编程':['hello-algo','HelloGitHub','cprimer','mysql'],
+  '玩':['MahjongCopilot','sudoku.js'],
+};
+const TOOLS = '压缩图片 改尺寸 裁剪 去掉背景 加水印 图片转文字 转成JPG 转成WebP 压缩视频 剪一段视频 合并视频 视频转GIF 取出声音 剪一段音频 音频转格式 合并PDF 拆分PDF 压缩PDF 旋转PDF PDF转图片 给PDF加密码 对比两段文字 统计字数 删掉重复的行 批量替换 Markdown转网页 生成随机密码 检查密码强度 生成二维码 WiFi二维码 时间戳和日期 两个日期差几天 百分比 温度 进制 颜色 整理JSON Base64 URL编码 测试正则 生成UUID 定时任务表达式 计算哈希'.split(' ');
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const p = (...k) => el('p', {}, ...k), li = (...k) => el('li', {}, ...k), ul = (...k) => el('ul', {}, ...k);
+const a = (text, href) => el('a', {textContent:text, href});
+const repo = name => { const r = REPOS.find(r => r.name === name), e = a(name, r.url); e.dataset.repo = name; return e; };
+const join = (list, sep) => list.flatMap((x, i) => i ? [sep, x] : [x]);
+const made = (name, about) => li(repo(name), el('span', {textContent:about}));
+
+// ask：按钮上的字；keys：打字时能对上的词；tag / call / quote：右边的标题、大字、小字；say：回答
+const TALK = {
+  hello:{keys:/你好|您好|嗨|哈喽|在吗|hello|^hi/i, tag:'world', call:'gwuse.execute(you);', quote:'你好。',
+    say:() => [p('你好，我是 gwuse。'), p('想知道什么，点下面的问题就行。你问到哪，画面就跟到哪。')]},
+  who:{ask:'你是谁？', keys:/谁|介绍|名字|简介|who/i, tag:'GET /users/gwuse', call:'me.whoami();', quote:'名字和简介还空着。',
+    say:() => [p(`我在 GitHub 上叫 gwuse，2019 年 8 月 20 日注册，到今天 ${days} 天。`), p(`现在有 ${REPOS.length} 个公开仓库：${OWN.length} 个自己建的，${FORKS.length} 个从别人那里 fork 来的。`), p('画面里每个小格是一天，亮着的那几天建过或 fork 过仓库。')]},
+  made:{ask:'做过什么？', keys:/做过|做了|项目|作品|仓库|代码|project|repo/i, tag:'git log --reverse', call:'me.history();', quote:'从一个叫 test 的仓库开始。',
+    say:() => [p('大多是写作业和练手时留下的，按时间倒着排：'), ul(
+      made('tiktoklike','2025，开源项目 Douyin-Vue 的一份副本，拿来部署'),
+      made('GitPycharm','2022，在 PyCharm 里练习用 Git'),
+      made('Capstone2HW7','2022，一份 Python 作业'),
+      made('comsil_5_github','2021，用 C++ 写的链表和栈'),
+      made('gwuse.github.io','2021 建的，就是你在看的这个网站'),
+      made('HyperskillProgect','2021，Java 练习：咖啡机、影院座位、井字棋')),
+      p('另外几个：', ...join(['tt','cgcs-cse3013','gwuse','test'].map(repo), '、'), '。')]},
+  forks:{ask:'收藏了什么？', keys:/收藏|fork|喜欢|推荐|兴趣|star/i, tag:'attention', call:'me.attention();', quote:'喜欢的先收着。',
+    say:() => [p(`fork 过来的 ${FORKS.length} 个项目，按用途分了类。链接都指向原作者：`), ul(...Object.entries(TOPICS).map(([t, names]) => {
+      const e = li(t, el('span', {className:'in'}, '：'), ...join(names.map(repo), '、')); e.dataset.topic = t; return e; }))]},
+  tools:{ask:'有什么工具？', keys:/工具|导航|压缩|pdf|图片|视频|二维码|tool/i, tag:'tools', call:'me.tools();', quote:'常用的都在这。',
+    say:() => [p('我把常用的在线小工具整理成了一页，压缩图片、合并 PDF、生成二维码这些都有，还能搜索。'), p(a('打开工具导航页', 'nav/'))]},
+  find:{ask:'怎么找你？', keys:/联系|找你|邮箱|微信|github|contact|mail/i, tag:'me <-> you', call:'me.connect(you);', quote:'在的。',
+    say:() => [p('去 GitHub 找我：', a('github.com/gwuse', 'https://github.com/gwuse')), p('关于这个网站的问题，可以', a('在它的仓库里留言', 'https://github.com/gwuse/gwuse.github.io/issues'), '。')]},
+  page:{ask:'这页怎么做的？', keys:/怎么做|这页|网页|网站|源码|风格|ai|模型|机器人/i, tag:'cat index.html', call:'me.source();', quote:'这一页自己的代码。',
+    say:() => [p('样子参考了 MisakaZentai 用代码渲染的同人 PV：', a('大肥鱼眼中的 world.execute(me);', 'https://github.com/MisakaZentai/world-execute-me-dsh-pv')), p('这里的画面是重新写的，没有用原片的图和音乐。那张脸是我的 GitHub 默认头像，本来就只有四个方块。'), p('回答都是提前写好的，没有接 AI。')]},
+};
+const LOST = () => [p('这句我没准备。下面几个问题都能答。')];
+/* ===== 内容到此为止 ===== */
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const FPS = 24, SCR = '!<>-_\\/[]{}=+*^?#%$&@01|~:;';
+const rnd = n => Math.random() * n | 0;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = u => 1 - (1 - clamp(u)) ** 3;
+const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+const BG = [4,7,15], UI = [200,214,234], ME = [108,199,211], BLUE = [120,148,255], HI = [235,240,255];
+const mix = (c, l) => { l = clamp(l); return `rgb(${c.map((v, i) => BG[i] + (v - BG[i]) * l | 0)})`; };
+const MONO = 'Consolas,"SF Mono",Menlo,"DejaVu Sans Mono","Microsoft YaHei","PingFang SC",monospace';
+
+/* ---------- 那张脸：25×25 的小格，四个 5×5 方块 ---------- */
+const face = {talk:false, happy:0, look:[0,0], born:performance.now()};
+function faceCells(now) {
+  const t = calm.matches ? 9 : (now - face.born) / 1000, open = ease((t - .5) / .6), out = [];
+  const [lx, ly] = face.look.map(v => Math.round(v * 2));
+  const beat = (t % 4.3 > 4.15 && t > 2) || (t % 9.1 > 8.96), glad = now < face.happy;
+  const put = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.push([Math.round(10 + (x - 10) * open) + i, Math.round(12 + (y - 12) * open) + j]); };
+  put(10 + Math.round(lx / 2), 5, 5, 5);
+  for (const x of [0, 20]) {
+    if (glad) for (const [i, j] of [[0,3],[0,4],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[3,1],[3,2],[3,3],[4,3],[4,4]]) out.push([x + i, 10 + j]);
+    else if (beat) put(x + lx, 12 + ly, 5, 1);
+    else put(x + lx, 10 + ly, 5, 5);
   }
-  $('#groups').append(box);
+  const m = face.talk && !calm.matches ? [5,2,4,1,3][Math.floor(t * 9) % 5] : 5;
+  if (glad && !face.talk) { put(6, 19, 3, 3); put(16, 19, 3, 3); put(8, 21, 9, 3); }
+  else put(10 + Math.round(lx / 2), 20 + (5 - m >> 1), 5, m);
+  return out;
 }
-let first = null;
-$('#q').addEventListener('input', e => {
-  const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
-  first = null;
-  const open = new Set();
-  for (const r of rows) {
-    const hit = words.every(w => r.text.includes(w));
-    r.li.hidden = !hit; r.a.classList.remove('first');
-    if (hit) { open.add(r.box); if (words.length && !first) first = r.a; }
+function drawFace(cv, cols, rows, now) {
+  const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * d), h = Math.round(r.height * d);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const g = cv.getContext('2d'), s = Math.max(1, Math.floor(Math.min(w / cols, h / rows)));
+  g.clearRect(0, 0, w, h);
+  const nx = Math.ceil(w / s), ny = Math.ceil(h / s), ox = Math.floor((nx - 25) / 2), oy = Math.floor((ny - 25) / 2 - .5), gap = s > 3 ? 1 : 0;
+  if (cols > 40) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    const far = Math.hypot((x - nx / 2) / nx, (y - ny / 2) / ny), v = .2 - far * .3 + hash(x * 7 + y * 131) * .06;
+    if (v > .02) { g.fillStyle = mix(BLUE, v); g.fillRect(x * s, y * s, s - gap, s - gap); }
   }
-  for (const r of rows) r.box.hidden = !open.has(r.box);
-  first?.classList.add('first');
-  $('#none').hidden = open.size > 0;
+  g.shadowColor = '#6cc7d3'; g.shadowBlur = cols > 40 ? s * 1.5 : 0; g.fillStyle = mix(ME, 1);
+  for (const [x, y] of faceCells(now)) g.fillRect((x + ox) * s, (y + oy) * s, s - gap, s - gap);
+  g.shadowBlur = 0;
+}
+
+/* ---------- 右边的世界：每个问题一个场景，时间 t 决定画面 ---------- */
+const view = $('view'), vg = view.getContext('2d'), buf = el('canvas'), g = buf.getContext('2d'), old = el('canvas'), tiny = el('canvas');
+let W = 0, H = 0, D = 1, scene = 'hello', t0 = performance.now(), hits = [], hot = null, hotTopic = null, mouse = null, fresh = true;
+
+function text(s, x, y, size, col, age = 9, rate = 90, bold = false) {
+  let n = Math.min(s.length, Math.max(0, age * rate | 0)), out = '';
+  for (let i = 0; i < n; i++) out += s[i] !== ' ' && age - i / rate < .12 && !calm.matches ? SCR[rnd(SCR.length)] : s[i];
+  g.font = `${bold ? 'bold ' : ''}${size}px ${MONO}`; g.fillStyle = col; g.fillText(out, x, y);
+}
+const width = (s, size) => { g.font = `${size}px ${MONO}`; return g.measureText(s).width; };
+const area = () => { const m = W < 620, pad = m ? 14 : 30; return {m, x:pad, y:m ? 18 : 34, w:W - pad * 2, h:H - (m ? 18 : 34) - (m ? 92 : 158)}; };
+
+// 把字母采样成方格
+const glyphs = {};
+function glyph(ch) {
+  if (glyphs[ch]) return glyphs[ch];
+  const k = 8, em = 16, c = el('canvas', {width:10 * k, height:16 * k}), x = c.getContext('2d', {willReadFrequently:true}), cells = [];
+  x.font = `700 ${em * k}px "Space Mono",Consolas,monospace`; x.textAlign = 'center'; x.fillText(ch, 5 * k, 10 * k);
+  const px = x.getImageData(0, 0, c.width, c.height).data;
+  for (let r = 0; r < 16; r++) for (let q = 0; q < 10; q++) {
+    let sum = 0; for (let j = 1; j < k; j += 2) for (let i = 1; i < k; i += 2) sum += px[((r * k + j) * c.width + q * k + i) * 4 + 3];
+    if (sum / 16 > 118) cells.push([q, r]);
+  }
+  return glyphs[ch] = cells;
+}
+
+const SCENES = {
+  // 名字一行比一行长：gwuse → gwuuuuuuse
+  hello(t) {
+    const A = area(), extra = LONG.split('u').length - 2, rows = extra + 1, pitch = 13;
+    const s = Math.max(2, Math.floor(Math.min(A.w / (LONG.length * 10), A.h / (rows * pitch + 2)))), gap = s > 3 ? 1 : .5;
+    const x0 = A.x, y0 = A.y + Math.max(0, (A.h - rows * pitch * s) / 2);
+    for (let r = 0; r < rows; r++) {
+      const age = t - r * .16; if (age < 0) break;
+      const word = 'gw' + 'u'.repeat(r + 1) + 'se', last = r === rows - 1, base = last ? 1 : .14 + .1 * r;
+      [...word].forEach((ch, i) => {
+        const isU = ch === 'u', newest = isU && i === r + 2;
+        const slide = r && i > r + 1 ? (1 - ease((age - .05) / .35)) * -10 : 0;
+        const wave = isU && !calm.matches ? Math.sin(t * 2.4 - i * .75 - r * .35) * 1.6 * clamp(t - 1.4) : 0;
+        for (const [q, k] of glyph(ch)) {
+          if (hash(q * 17 + k * 91 + i * 7 + r * 3) > age * 3.2) continue;
+          let x = x0 + (i * 10 + q + slide) * s, y = y0 + (r * pitch + k - 1 + Math.round(wave)) * s, lit = 0;
+          if (mouse) { const dx = x - mouse[0], dy = y - mouse[1], d = Math.hypot(dx, dy), R = 90; if (d < R && d > .1) { const f = (1 - d / R) ** 2 * 26; x += dx / d * f; y += dy / d * f; lit = 1 - d / R; } }
+          const flash = newest ? clamp(1.3 - age) : 0;
+          g.fillStyle = flash > .05 ? mix(HI, base + flash) : mix(isU ? BLUE : UI, base * (k % 2 ? .82 : 1) + lit * .5);
+          g.fillRect(x, y, s - gap, s - gap);
+        }
+      });
+    }
+  },
+  // 一格一天
+  who(t) {
+    const A = area(), lines = ['{', '  "login": "gwuse",', '  "id": 54311337,', `  "created_at": "${SINCE}",`, `  "public_repos": ${REPOS.length},`, '  "name": null,', '  "bio": null', '}'];
+    const size = A.m ? 11 : clamp(A.w / 48, 13, 19), lh = size * 1.55, room = A.h - lines.length * lh - 22, json = room > 110, gh = json ? room : A.h;
+    const n = days + 1; let s = Math.floor(Math.sqrt(A.w * gh / n)); while (s > 2 && Math.ceil(n / Math.floor(A.w / s)) * s > gh) s--;
+    const cols = Math.floor(A.w / s), shown = Math.min(n, n * ease(t / 1.8)), lit = {};
+    for (const r of REPOS) (lit[Math.floor((new Date(r.date + 'T12:00Z') - new Date(SINCE.slice(0, 10))) / 864e5)] ??= []).push(r);
+    const names = [];
+    for (let i = 0; i < shown; i++) {
+      const x = A.x + i % cols * s, y = A.y + (i / cols | 0) * s, rs = lit[i];
+      if (rs) { const on = rs.some(r => r.name === hot); g.fillStyle = mix(on ? HI : ME, 1); hits.push({x:x - 3, y:y - 3, w:s + 6, h:s + 6, r:rs[0]}); if (on) names.push([hot, x, y]); }
+      else if (i === n - 1) g.fillStyle = mix(HI, t % 1 < .5 ? 1 : .3);
+      else g.fillStyle = mix(UI, .1 + ((i / 365.25 | 0) % 2) * .06 + hash(i) * .05 + clamp(1 - (shown - i) / 60) * .5);
+      g.fillRect(x, y, s - 1, s - 1);
+    }
+    if (json) lines.forEach((l, i) => text(l, A.x, A.y + gh + 22 + (i + .7) * lh, size, mix(/null/.test(l) ? BLUE : UI, /null/.test(l) ? .95 : .62), t - .5 - i * .09));
+    for (const nm of names) label(...nm);
+  },
+  // 仓库按建立月份堆起来，下面是自己的那几个
+  made(t) {
+    const A = area(), size = A.m ? 11 : clamp(A.w / 56, 12, 16), lh = size * 1.6, logH = OWN.length * lh + 26, log = A.h - logH > 150, gh = (log ? A.h - logH : A.h) - 20;
+    const month = d => (+d.slice(0, 4) - 2019) * 12 + +d.slice(5, 7) - 1, count = 97, cw = A.w / count, stack = {}, bh = Math.min(gh / 16, 22), base = A.y + gh, bw = Math.max(3, cw - 1);
+    g.fillStyle = mix(UI, .3); for (let x = 0; x < A.w; x += 6) g.fillRect(A.x + x, base + 2, 2, 1);
+    for (let y = 2019; y <= 2026; y++) text(A.m ? `'${y % 100}` : String(y), A.x + (y - 2019) * 12 * cw, base + 18, A.m ? 10 : 12, mix(UI, .55), t);
+    let tip = null;
+    REPOS.forEach((r, i) => {
+      const m = month(r.date), k = stack[m] = (stack[m] ?? -1) + 1, u = ease((t - .15 - i * .05) / .4); if (u <= 0) return;
+      const x = A.x + m * cw, y = base - (k + 1) * bh * 1 - (1 - u) * gh * .5, on = r.name === hot;
+      g.fillStyle = on ? mix(HI, 1) : mix(r.from ? BLUE : ME, r.from ? .5 : 1); g.fillRect(x, y, bw, bh - 2);
+      hits.push({x:x - 3, y, w:bw + 6, h:bh, r}); if (on) tip = [r.name, x, y];
+    });
+    if (log) OWN.forEach((r, i) => { const y = base + 46 + i * lh, on = r.name === hot, age = t - .5 - i * .1;
+      text('[ OK ]', A.x, y, size, mix(ME, on ? 1 : .8), age); text(`${r.date}  ${r.name}`, A.x + size * 4.4, y, size, mix(on ? HI : UI, on ? 1 : .62), age);
+      hits.push({x:A.x, y:y - size, w:size * 22, h:lh, r}); });
+    if (tip) label(...tip);
+  },
+  // 用途连到仓库
+  forks(t) {
+    const A = area(), topics = Object.entries(TOPICS), names = topics.flatMap(([k, v]) => v.map(n => [k, n]));
+    const ph = A.h / names.length, size = clamp(ph * .66, A.m ? 7.5 : 9, 17), ts = A.m ? 12 : clamp(A.w / 42, 15, 21);
+    const rw = Math.max(...names.map(([, n]) => width(n, size))), rx = Math.min(A.x + A.w - rw, A.x + A.w * .66), lx = A.x + Math.max(...topics.map(([k]) => width(k, ts))) + 14;
+    const auto = topics[Math.floor(Math.max(0, t - 1.4) / 1.5) % topics.length][0], cur = hot ? names.find(([, n]) => n === hot)?.[0] : hotTopic || (t > 1.4 && !calm.matches ? auto : null);
+    topics.forEach(([k, list], i) => {
+      const y1 = A.y + (i + .5) * A.h / topics.length, on = k === cur;
+      text(k, A.x, y1 + ts * .35, ts, mix(on ? HI : UI, on ? 1 : .6), t - i * .07, 40);
+      for (const n of list) {
+        const j = names.findIndex(x => x[1] === n), y2 = A.y + (j + .5) * ph, here = hot ? n === hot : on, u = ease((t - .3 - j * .035) / .6), N = Math.max(16, (rx - lx) / 5 | 0);
+        for (let q = 0; q < N * u; q++) { const v = q / N, e = v * v * (3 - 2 * v), run = here && !calm.matches ? clamp(1 - Math.abs((t * .9 + j * .13) % 1.2 - v) * 7) : 0;
+          g.fillStyle = mix(here ? BLUE : UI, (here ? .75 : .2) + run); const z = here ? 2 : 1.4; g.fillRect(lx + (rx - 10 - lx) * v, y1 + (y2 - y1) * e, z + run * 2, z + run * 2); }
+        text(n, rx, y2 + size * .35, size, mix(here ? HI : UI, here ? 1 : .5), t - .6 - j * .035);
+        hits.push({x:rx - 6, y:y2 - ph / 2, w:rw + 12, h:ph, r:REPOS.find(r => r.name === n)});
+      }
+    });
+  },
+  // 工具名排成一面墙，亮光扫过去
+  tools(t) {
+    const A = area(), size = A.m ? 12 : clamp(A.w / 44, 15, 22), lh = size * 2.05, rows = Math.floor(A.h / lh);
+    let i = 0;
+    for (let r = 0; r < rows; r++) { let x = A.x;
+      while (true) { const s = TOOLS[i % TOOLS.length], w = width(s, size); if (x + w + size > A.x + A.w) break;
+        const y = A.y + r * lh, near = mouse ? clamp(1 - Math.hypot(x + w / 2 - mouse[0], y + size - mouse[1]) / 130) : 0;
+        const sweep = calm.matches ? 0 : clamp(1 - Math.abs(((t * .13 + .1) % 1.2) * (A.w + A.h) - (x - A.x) - (y - A.y)) / 190), on = Math.max(near, sweep);
+        if (t > r * .06 + (x / A.w) * .4) { if (on > .6) { g.fillStyle = mix(UI, .95); g.fillRect(x, y, w + size * .8, size * 1.6); } text(s, x + size * .4, y + size * 1.17, size, on > .6 ? mix(BG, 1) : mix(i < TOOLS.length ? UI : BLUE, .42 + on * .5), t - r * .06 - (x / A.w) * .4, 40); }
+        x += w + size * 1.3; i++; } }
+  },
+  // 一头是脸，一头是你
+  find(t, now) {
+    const A = area(), s = Math.max(3, Math.floor(Math.min(A.w * .34, A.h * .6) / 25)), fx = A.x + A.w * .06, fy = A.y + (A.h - 25 * s) / 2;
+    const rest = [A.x + A.w * .84, A.y + A.h * .36], y = mouse && mouse[0] > fx + 30 * s ? mouse : rest;
+    g.fillStyle = mix(ME, 1); for (const [q, r] of faceCells(now)) g.fillRect(fx + q * s, fy + r * s, s - 1, s - 1);
+    const sx = fx + 28 * s, sy = fy + 12.5 * s, ex = y[0] - 34, N = Math.max(6, Math.hypot(ex - sx, y[1] - sy) / 11 | 0), u = ease(t / 1.1);
+    for (let i = 0; i <= N * u; i++) { const v = i / N, run = calm.matches ? .3 : Math.max(clamp(1 - Math.abs(t * .55 % 1.2 - v) * 9), clamp(1 - Math.abs(1.1 - t * .4 % 1.3 - v) * 9)), z = 2 + run * 4;
+      g.fillStyle = mix(run > .2 ? HI : BLUE, .4 + run); g.fillRect(sx + (ex - sx) * v - z / 2, sy + (y[1] - sy) * v + Math.sin(v * Math.PI) * -26 - z / 2, z, z); }
+    if (t > .9) { const z = A.m ? 15 : 24, w = width('you', z) + z; g.fillStyle = mix(UI, t % 1.1 < .8 || calm.matches ? .95 : .6); g.fillRect(y[0] - w / 2, y[1] - z * .85, w, z * 1.7); text('you', y[0] - w / 2 + z / 2, y[1] + z * .33, z, mix(BG, 1)); }
+  },
+  // 这一页自己的源代码
+  page(t) {
+    const A = area(), size = A.m ? 10 : 14, lh = size * 1.5, rows = Math.floor(A.h / lh), max = Math.floor(A.w / width('M', size)), off = calm.matches ? 0 : Math.floor(Math.max(0, t - 1.6) * 2);
+    g.save(); g.beginPath(); g.rect(0, A.y - 4, W, A.h + 4); g.clip();
+    for (let i = 0; i < rows; i++) { const n = (off + i) % SOURCE.length, y = A.y + (i + .8) * lh, head = i === Math.floor(rows * .4);
+      text(String(n + 1).padStart(3), A.x, y, size, mix(UI, .28), t - i * .03); text(SOURCE[n].slice(0, max - 5), A.x + size * 2.6, y, size, mix(head ? HI : /\/\/|\/\*/.test(SOURCE[n]) ? BLUE : UI, head ? 1 : .5), t - i * .03, 160); }
+    g.restore();
+  },
+};
+const SOURCE = document.currentScript.textContent.split('\n').filter(l => l.trim());
+function label(s, x, y) {
+  const z = 14, w = width(s, z) + 16, lx = clamp(x - w / 2, 8, W - w - 8), ly = y > 46 ? y - 34 : y + 24;
+  g.fillStyle = mix(UI, .96); g.fillRect(lx, ly, w, 24); text(s, lx + 8, ly + 17, z, mix(BG, 1));
+}
+
+function fit() {
+  const r = view.getBoundingClientRect(); D = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height;
+  for (const c of [view, buf, old]) { c.width = Math.round(W * D); c.height = Math.round(H * D); }
+  tiny.width = Math.ceil(W / 7); tiny.height = Math.ceil(H / 7); fresh = true;
+}
+function paint(now) {
+  if (!W || !H) return;
+  const t = calm.matches ? 30 : (now - t0) / 1000, w = view.width, h = view.height;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = fresh || calm.matches || scene === 'page' ? 1 : .62; g.fillStyle = mix(UI, 0); g.fillRect(0, 0, w, h); g.globalAlpha = 1; fresh = false;
+  g.setTransform(D, 0, 0, D, 0, 0); g.textBaseline = 'alphabetic';
+  g.fillStyle = mix(UI, .13); for (let y = 16; y < H; y += 16) for (let x = 16; x < W; x += 16) g.fillRect(x, y, 1, 1);
+  hits = []; SCENES[scene](t, now);
+  vg.globalCompositeOperation = 'source-over'; vg.globalAlpha = 1; vg.drawImage(buf, 0, 0);
+  // 换场：旧画面切成横条滑走
+  if (t < .38 && !calm.matches && old.used) { const k = 1 - t / .38, sh = Math.round(8 * D);
+    for (let y = 0; y < h; y += sh) if (Math.random() < k) vg.drawImage(old, 0, y, w, sh, (Math.random() - .5) * 90 * (1.2 - k) * D, y, w, sh); }
+  // 辉光：缩小再放大
+  const tg = tiny.getContext('2d'); tg.drawImage(view, 0, 0, tiny.width, tiny.height);
+  vg.globalCompositeOperation = 'lighter'; vg.globalAlpha = .4; vg.drawImage(tiny, 0, 0, w, h);
+  vg.globalCompositeOperation = 'source-over'; vg.globalAlpha = 1;
+}
+function go(id) {
+  old.getContext('2d').drawImage(view, 0, 0); old.used = true;
+  scene = id; t0 = performance.now(); fresh = true; hot = hotTopic = null;
+  $('tag').textContent = '/ ' + TALK[id].tag; $('call').textContent = TALK[id].call; $('quote').textContent = `“${TALK[id].quote}”`;
+}
+let lastFrame = 0;
+function draw(now) { paint(now); drawFace($('face'), 33, 33, now); drawFace($('card'), 64, 30, now); }
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (now - lastFrame < 1000 / FPS - 2) return;
+  lastFrame = now; type(now);
+  if (!calm.matches) draw(now);
+}
+const still = () => calm.matches && draw(performance.now());
+
+/* ---------- 对话 ---------- */
+const log = $('log'); let typing = null, turns = 0;
+// 逐字出现：先把整段放好，再从头揭开
+function type(now) {
+  if (!typing) return;
+  const done = calm.matches ? 1e9 : (now - typing.at) / 1000 * 62; let left = done, busy = false;
+  for (const n of typing.nodes) {
+    const k = clamp(Math.floor(left), 0, n.full.length); left -= n.full.length;
+    if (k < n.full.length) busy = true;
+    const tail = busy && k > 0 && k < n.full.length ? SCR[rnd(SCR.length)] : '';
+    n.node.data = n.full.slice(0, k) + tail;
+    n.item.style.visibility = k ? '' : 'hidden';
+  }
+  if (typing.stick) log.scrollTop = Math.min(log.scrollHeight, typing.top);
+  if (!busy) stop();
+}
+function stop() {
+  if (!typing) return;
+  for (const n of typing.nodes) { n.node.data = n.full; n.item.style.visibility = ''; }
+  typing = null; face.talk = false; log.removeAttribute('aria-busy'); $('stage').classList.remove('talking'); still();
+}
+function speak(kids, call) {
+  stop();
+  const say = el('div', {className:'say'}, ...kids), box = el('div', {}); if (call) box.append(el('p', {className:'call', textContent:call})); box.append(say);
+  log.append(box);
+  const nodes = [], walk = document.createTreeWalker(say, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) nodes.push({node:walk.currentNode, full:walk.currentNode.data, item:walk.currentNode.parentElement});
+  log.setAttribute('aria-busy', 'true'); $('stage').classList.add('talking'); face.talk = true;
+  const you = box.previousElementSibling, from = you?.className === 'you' ? you : box;
+  typing = {nodes, at:performance.now() + 180, stick:turns > 0, top:from.offsetTop - log.offsetTop - 12};
+  type(performance.now());
+}
+function answer(id, words) {
+  turns++;
+  if (words) log.append(el('p', {className:'you', textContent:words}));
+  if (id) { go(id); for (const b of $('picks').children) b.setAttribute('aria-pressed', b.dataset.id === id); }
+  speak(id ? TALK[id].say() : LOST(), id && TALK[id].call);
+  face.happy = id ? performance.now() + 1100 : 0; tick(); still();
+}
+for (const [id, k] of Object.entries(TALK)) if (k.ask) {
+  const b = el('button', {type:'button', textContent:k.ask, onclick:() => { answer(id, k.ask); history.replaceState(null, '', '#' + id); }});
+  b.dataset.id = id; b.setAttribute('aria-pressed', 'false'); $('picks').append(b);
+}
+$('ask').addEventListener('submit', e => {
+  e.preventDefault(); const words = $('q').value.trim(); if (!words) return $('q').focus();
+  $('q').value = ''; const order = ['page','find','forks','made','tools','who','hello'];
+  answer(Object.keys(TALK).find(id => TALK[id].ask === words) || order.find(id => TALK[id].keys.test(words)), words);
 });
-$('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && first) location.href = first.href; });
+log.addEventListener('click', e => { if (!e.target.closest('a')) stop(); });
+log.addEventListener('wheel', () => { if (typing) typing.stick = false; }, {passive:true});
+log.addEventListener('touchmove', () => { if (typing) typing.stick = false; }, {passive:true});
+
+// 左边指到哪个仓库，右边亮哪个；反过来也一样
+function point(name, topic) { hot = name || null; hotTopic = topic || null; for (const x of log.querySelectorAll('[data-repo]')) x.classList.toggle('hot', x.dataset.repo === hot); still(); }
+for (const type of ['pointerover', 'focusin']) log.addEventListener(type, e => point(e.target.closest('[data-repo]')?.dataset.repo, e.target.closest('[data-topic]')?.dataset.topic));
+log.addEventListener('pointerleave', () => point()); log.addEventListener('focusout', () => point());
+const world = $('world'), hitAt = e => { const r = view.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; mouse = [x, y]; return hits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h)?.r; };
+world.addEventListener('pointermove', e => { const r = hitAt(e); if ((r?.name || null) !== hot) point(r?.name); world.style.cursor = r ? 'pointer' : ''; still(); });
+world.addEventListener('pointerleave', () => { mouse = null; point(); });
+world.addEventListener('click', e => { const r = hitAt(e); if (r) open(r.url, '_blank', 'noopener'); });
+addEventListener('pointermove', e => { const r = $('face').getBoundingClientRect(); face.look = [clamp((e.clientX - r.left - 26) / 420, -1, 1), clamp((e.clientY - r.top - 26) / 320, -1, 1)]; }, {passive:true});
+
+// 停留时间；离开再回来会说一句（只说一次）
+const came = Date.now(); let left = 0, noticed = false;
+const span = s => s < 60 ? `${s} 秒` : s < 3600 ? `${s / 60 | 0} 分 ${s % 60} 秒` : `${s / 3600 | 0} 小时 ${s % 3600 / 60 | 0} 分`;
+const tick = () => $('stat').textContent = `问了 ${Math.max(0, turns)} 句 · 你来了 ${span((Date.now() - came) / 1000 | 0)}`;
+setInterval(tick, 1000); tick();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { left = Date.now(); return; }
+  const s = (Date.now() - left) / 1000 | 0; if (!left || s < 20 || noticed) return;
+  noticed = true; stop(); log.append(el('p', {className:'note', textContent:`你离开了 ${span(s)}。我还在。`})); log.scrollTop = log.scrollHeight; face.happy = performance.now() + 1500;
+});
+
+new ResizeObserver(() => { fit(); still(); }).observe(view);
+calm.addEventListener('change', () => { fresh = true; still(); });
+fit(); go('hello');
+const start = TALK[location.hash.slice(1)] ? location.hash.slice(1) : 'hello';
+if (start === 'hello') speak(TALK.hello.say()); else answer(start, TALK[start].ask);
+document.fonts.load('700 40px "Space Mono"', 'gwuse').catch(() => {}).then(() => { for (const k in glyphs) delete glyphs[k]; still(); });
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
