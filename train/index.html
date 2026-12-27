@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="gwuse 的个人主页，火车版：从 2019 年坐到今天">
+<meta name="theme-color" content="#1f4a3a">
+<title>gwuse 火车版</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f4a3a'/%3E%3Crect x='3' y='3' width='10' height='7' rx='1.5' fill='%23ffd98a'/%3E%3Cpath d='M2 12.5h12' stroke='%23f2b632'/%3E%3C/svg%3E">
+<link rel="preload" href="hei.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Rail Hei";font-weight:100 900;font-display:swap;src:url(hei.woff2) format("woff2")}
+:root{color-scheme:light;--hei:"Rail Hei","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  --green:#1f4a3a;--deep:#153428;--wall:#d5dfc9;--ink:#1c2420;--red:#c3272b;--yellow:#f2b632;--night:0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--green);color:var(--ink);font:16px/1.55 var(--hei);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+.car{height:100vh;height:100dvh;display:grid;grid-template-rows:62px minmax(0,1fr) auto auto;position:relative;
+  background:linear-gradient(#c9d5bd,var(--wall) 62px,#cbd7bf)}
+/* 车厢里的灯：天越黑，墙越暗 */
+.car::before{content:"";position:absolute;inset:0;background:#141c33;opacity:calc(var(--night)*.46);pointer-events:none}
+.top{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(3vw,14px)}
+.top h1{font-size:22px;font-weight:900;letter-spacing:-.01em;width:150px;color:var(--ink);filter:invert(calc(var(--night)*.9))}
+.led{flex:0 1 640px;height:40px;display:grid;place-items:center;padding:0 16px;background:#160d0a;border-radius:5px;box-shadow:inset 0 0 0 2px #3c3f3a,inset 0 3px 8px #000,0 1px 0 #fff8;position:relative;overflow:hidden}
+.led::after{content:"";position:absolute;inset:3px;background:radial-gradient(circle,#0000 .9px,#160d0a55 1.4px) 0 0/3px 3px}
+.led span{color:#ff6a2b;font-weight:700;font-size:18px;line-height:1;white-space:nowrap;text-shadow:0 0 9px #ff4a1590;font-variant-numeric:tabular-nums}
+.top button{width:150px;min-height:44px;text-align:right;font-size:15px;filter:invert(calc(var(--night)*.9))}
+.top button span{border-bottom:1px solid}
+
+.win{position:relative;margin:2px max(3vw,14px) 0;border-radius:30px;overflow:hidden;touch-action:pan-y;cursor:grab;background:#9cc;user-select:none;-webkit-user-select:none;isolation:isolate}
+.win:active{cursor:grabbing}
+.win canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.frame{position:absolute;inset:0;border-radius:30px;pointer-events:none;box-shadow:inset 0 0 0 9px #b4bdb8,inset 0 0 0 10px #7b8782,inset 0 0 0 15px #dfe5e1,inset 0 0 0 17px #57625d,inset 0 14px 26px 12px #0004}
+.curtain{position:absolute;top:9px;bottom:9px;width:clamp(38px,8.5vw,128px);pointer-events:none;transform-origin:50% 0;
+  background:linear-gradient(#0000 88%,#0003),repeating-linear-gradient(90deg,#b77a18 0,#e6a62c 9px,#f7c551 15px,#e0a02a 21px,#b77a18 27px)}
+.curtain.l{left:9px;border-radius:21px 0 0 0;clip-path:polygon(0 0,100% 0,88% 34%,52% 66%,60% 72%,78% 100%,0 100%)}
+.curtain.r{right:9px;border-radius:0 21px 0 0;clip-path:polygon(0 0,100% 0,100% 100%,22% 100%,40% 72%,48% 66%,12% 34%)}
+.tie{position:absolute;top:calc(66% + 2px);width:clamp(24px,5.3vw,80px);height:15px;background:#9a2226;box-shadow:inset 0 -4px 0 #0003;pointer-events:none}
+.tie.l{left:9px;border-radius:0 7px 7px 0}.tie.r{right:9px;border-radius:7px 0 0 7px}
+
+/* 线路图 */
+.map{position:relative;margin:13px max(3vw,14px) 12px;height:56px;background:#f6f4ea;border-radius:7px;box-shadow:0 1px 2px #0005;padding:0 26px}
+.rail{position:relative;height:100%}
+.rail::before{content:"";position:absolute;left:0;right:0;top:15px;height:6px;border-radius:3px;background:#b9c1b6}
+.rail>i{position:absolute;left:0;top:15px;height:6px;border-radius:3px;background:var(--red);width:0}
+.rail button{position:absolute;top:0;width:44px;margin-left:-22px;height:100%;font-size:14px;line-height:1;white-space:nowrap;padding-top:27px;display:block;text-align:center}
+.rail button::before{content:"";position:absolute;left:14px;top:10px;width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid #8b968a}
+.rail button.past::before{border-color:var(--red)}
+.rail button[aria-current]{font-weight:800;color:var(--red)}
+.rail button:hover::before{background:var(--yellow)}
+.rail button span{position:absolute;top:33px;left:50%;transform:translateX(-50%)}
+.rail button:first-child span{left:4px;transform:none}.rail button:last-of-type span{left:auto;right:4px;transform:none}
+.rail>b{position:absolute;top:8px;width:30px;height:19px;margin-left:-15px;pointer-events:none;background:var(--green);border-radius:4px 9px 3px 3px;border-bottom:3px solid var(--yellow);box-shadow:0 1px 2px #0006}
+.rail>b::before{content:"";position:absolute;left:4px;top:4px;width:19px;height:5px;background:repeating-linear-gradient(90deg,#ffe7ad 0 5px,#0000 5px 7px)}
+
+/* 小桌板 */
+.table{position:relative;height:clamp(228px,31vh,290px);padding:0 max(3vw,14px);display:grid;grid-template-columns:minmax(0,760px) 1fr auto;grid-template-rows:minmax(0,1fr);gap:30px;align-items:center;
+  background:linear-gradient(#fbfaf3 0 10px,#0000 10px),linear-gradient(#e9eadf,#d9ddcd);box-shadow:0 -2px 0 #9ba694,0 -5px 12px #0003}
+.table::after{content:"";position:absolute;inset:0;background:#141c33;opacity:calc(var(--night)*.3);pointer-events:none}
+.ticket{position:relative;z-index:1;height:calc(100% - 34px);display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.5fr);border-radius:9px;color:#17303f;transform:rotate(-.7deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5'%3E%3Cpath fill='%23fff' fill-opacity='.4' d='M2 0h1v1H2zM0 2h1v1H0zM4 2h1v1H4zM2 4h1v1H2z'/%3E%3C/svg%3E") right 22px center/auto 78% no-repeat,repeating-linear-gradient(115deg,#ffffff38 0 2px,#0000 2px 9px),linear-gradient(100deg,#b9dcec,#cfe8f2 45%,#a9d3e8);box-shadow:0 1px 1px #0004,0 7px 14px -4px #0006}
+.ticket.new{animation:slip .42s cubic-bezier(.2,.9,.3,1)}
+@keyframes slip{from{transform:translateY(46px) rotate(2.5deg);opacity:0}}
+.stub{padding:14px 18px;border-right:2px dashed #5d8fa8;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.stub .no{color:var(--red);font-size:17px;font-weight:500;line-height:1}
+.stub h2{font-size:34px;font-weight:900;line-height:1.05;letter-spacing:.02em}
+.stub h2 small{display:block;font-size:14px;font-weight:500;letter-spacing:0;margin-top:5px}
+.stub p{font-size:15px;line-height:1.45}
+.list{padding:12px 18px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#5d8fa8 transparent;overscroll-behavior:contain}
+.list p{margin-bottom:5px}
+.list li{padding:3px 0;line-height:1.4;font-size:15px}
+.list li a{font-weight:700;font-size:16px;margin-right:.55em}
+.list li a:hover{background:#17303f;color:#d6ecf5}
+.list ul.many{columns:2;column-gap:20px}.many li{break-inside:avoid;padding:4px 0}.many li span{display:block;font-size:13.5px}
+.mug{justify-self:center;align-self:end;margin-bottom:20px;height:84%;filter:drop-shadow(0 5px 4px #0004)}
+.go{z-index:1;display:flex;flex-direction:column;gap:10px;width:158px}
+.go button{min-height:52px;border-radius:9px;font-weight:700;font-size:18px;background:var(--red);color:#fff;box-shadow:inset 0 -4px 0 #0003,0 2px 3px #0004}
+.go button:active{box-shadow:inset 0 3px 5px #0005}
+.go button.back{min-height:44px;background:#f6f4ea;color:var(--ink);font-size:16px}
+.go button:disabled{opacity:.45;cursor:default}
+
+@media (max-width:1000px){.table{grid-template-columns:minmax(0,1fr) auto;gap:18px}.mug{display:none}.go{width:112px}}
+@media (max-width:640px){
+  .car{grid-template-rows:54px minmax(0,1fr) auto auto}
+  .top{gap:10px}.top h1{width:auto;font-size:19px}.top button{width:auto;font-size:14px;white-space:nowrap}.led{flex:1;padding:0 8px;height:36px}.led span{font-size:14px}
+  .win,.frame{border-radius:22px}
+  .map{margin:10px 14px;padding:0 20px;height:46px}.rail button{width:28px;margin-left:-14px;font-size:0;padding-top:25px}.rail button::before{left:7px;width:14px;height:14px;top:11px;border-width:3px}.rail button[aria-current]{font-size:14px}.rail button span{top:28px}
+  .table{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:10px;padding-top:20px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .ticket{height:248px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);transform:none}
+  .stub{border-right:0;border-bottom:2px dashed #5d8fa8;padding:10px 14px 8px;display:grid;grid-template-columns:auto 1fr;gap:2px 14px}
+  .stub .no{grid-column:1/-1;font-size:15px}.stub h2{font-size:26px}.stub h2 small{font-size:13px;margin-top:2px}.stub p{font-size:14px;align-self:end;text-align:right}
+  .list{padding:8px 14px}.list ul.many{columns:1}
+  .go{width:100%;flex-direction:row-reverse}.go button,.go button.back{flex:1;min-height:48px}
+}
+@media (max-height:700px) and (min-width:641px){.table{height:200px}.stub h2{font-size:27px}.stub{padding:10px 16px}.map{margin:9px max(3vw,14px)}}
+@media (prefers-reduced-motion:reduce){.ticket.new{animation:none}}
+</style>
+</head>
+<body>
+<noscript><p style="background:#f6f4ea;margin:0;padding:2em">这一页需要打开 JavaScript。也可以直接去 <a href="https://github.com/gwuse">GitHub</a>，或者<a href="../nav/">工具导航页</a>。</p></noscript>
+<main class="car" id="car">
+  <header class="top"><h1>gwuse</h1><div class="led"><span id="led"></span></div><button id="snd" aria-pressed="false"><span>打开声音</span></button></header>
+  <section class="win" id="win" aria-label="车窗，左右拖动可以前进或后退">
+    <canvas id="out" aria-hidden="true"></canvas>
+    <div class="curtain l"></div><div class="curtain r"></div><div class="tie l"></div><div class="tie r"></div><div class="frame"></div>
+  </section>
+  <nav class="map" aria-label="线路图"><div class="rail" id="rail"></div></nav>
+  <section class="table">
+    <div class="ticket" id="ticket" aria-live="polite"></div>
+    <svg class="mug" id="mug" viewBox="0 0 150 150" role="img" aria-label="搪瓷缸，上面印着四个红方块"><path d="M108 48h16q18 0 18 18v20q0 20-20 20h-14" fill="none" stroke="#2c5f9e" stroke-width="11"/><path d="M108 48h16q18 0 18 18v20q0 20-20 20h-14" fill="none" stroke="#f4f5ef" stroke-width="6"/><path d="M12 26h100v102q0 12-12 12H24q-12 0-12-12z" fill="#f7f8f2"/><path d="M84 26h28v102q0 12-12 12H78q6-50 6-114z" fill="#d6dcd2"/><ellipse cx="62" cy="26" rx="50" ry="11" fill="#2c5f9e"/><ellipse cx="62" cy="26" rx="45" ry="8" fill="#e9ece4"/><ellipse cx="62" cy="28.500" rx="40" ry="5.500" fill="#a5561f"/><path fill="#c3272b" d="M54 52h15v15H54zM33 73h15v15H33zM75 73h15v15H75zM54 94h15v15H54z"/><path d="M12 128q0 12 12 12h76q12 0 12-12" fill="none" stroke="#2c5f9e" stroke-width="4"/><path d="M22 44v72" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+    <div class="go"><button id="next">下一站</button><button class="back" id="prev">上一站</button></div>
+  </section>
+</main>
+<script src="../data.js"></script>
+<script>
+/* ===== 内容：每一站的站名、拼音、日期、到站说的话。仓库按日期自动归到最近的一站 ===== */
+const STOPS = [
+  {name:'注册', py:'Zhuce', date:SINCE, say:`我是 gwuse。这趟车从我注册 GitHub 那天开出，有新仓库就停一站，坐到今天一共 ${DAYS} 天。`},
+  {name:'测试', py:'Ceshi', date:'2021-05-27', say:'第一个仓库就叫 test。'},
+  {name:'数据库', py:'Shujuku', date:'2021-06-12', say:''},
+  {name:'咖啡机', py:'Kafeiji', date:'2021-07-09', say:'学 Java 时写的小练习，咖啡机是其中一个。'},
+  {name:'主页', py:'Zhuye', date:'2021-08-03', say:'你坐的这趟车就停在这个仓库里。'},
+  {name:'空仓', py:'Kongcang', date:'2021-09-17', say:'站建好了，货没到。'},
+  {name:'链表', py:'Lianbiao', date:'2021-10-12', say:''},
+  {name:'作业', py:'Zuoye', date:'2022-10-03', say:'下一站很远，要开两年多。'},
+  {name:'短视频', py:'Duanshipin', date:'2025-03-11', say:'隔了两年多，又开始建仓库。'},
+  {name:'算法', py:'Suanfa', date:'2026-01-28', say:''},
+  {name:'收藏', py:'Shoucang', date:'2026-12-26', say:'这一天收了 {n} 个别人的项目，外面楼上的招牌就是它们。再往前，铁轨还没铺。'},
+];
+const LINKS = '<p style="margin:8px 0 0">还可以去：<a href="https://github.com/gwuse">我的 GitHub</a>、<a href="../nav/">工具导航页</a>、<a href="../">对话版主页</a>、<a href="../ink/">墨水屏版主页</a></p>';
+/* ===== 内容到此为止 ===== */
+for (const s of STOPS) { s.day = dayOf(s.date); s.repos = []; }
+for (const r of REPOS) STOPS.filter(s => s.day <= dayOf(r.date)).pop().repos.push(r);
+{ let x = 0; STOPS.forEach((s, i) => { if (i) x += 1500 + Math.min(900, s.day - STOPS[i - 1].day) * 9; s.x = x; }); }
+</script>
+<script src="view.js"></script>
+</body>
+</html>
